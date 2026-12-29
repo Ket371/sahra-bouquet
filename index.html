@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>The Bouquet For Sahra</title>
+  <style>
+    :root {
+      --gold: 255, 211, 132;
+      --pink: 255, 157, 184;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #000;
+      color: #f4d8dc;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    /* Golden fireflies stay behind the bouquet and fill the visible screen. */
+    #embers {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Fit the whole composition to the current screen whenever possible. */
+    .scene {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(9px, 1.7vh, 18px);
+      padding: clamp(8px, 1.8vh, 20px) 12px;
+    }
+
+    .bouquet-wrap {
+      position: relative;
+      /* Source artwork is portrait 9:16; this keeps it large without cropping. */
+      width: min(760px, 92vw, calc((100dvh - 155px) * 0.5625));
+      max-width: 100%;
+      max-height: calc(100dvh - 155px);
+      overflow: hidden;
+      line-height: 0;
+      isolation: isolate;
+      flex: 0 1 auto;
+    }
+
+    .bouquet {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: calc(100dvh - 155px);
+      object-fit: contain;
+    }
+
+    .pixel-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Each tile fades away in sequence, like a picture being assembled. */
+    .pixel {
+      position: absolute;
+      display: block;
+      background: #000;
+      opacity: 1;
+      transform: scale(1.015);
+      transform-origin: center;
+      animation: puzzle-reveal 260ms cubic-bezier(.2, .7, .2, 1) forwards;
+      animation-delay: var(--delay, 0s);
+      will-change: opacity, transform;
+    }
+
+    @keyframes puzzle-reveal {
+      0% { opacity: 1; transform: scale(1.015); }
+      65% { opacity: .92; }
+      100% { opacity: 0; transform: scale(.94); }
+    }
+
+    .caption {
+      margin: 0 8px;
+      padding: 0 4px;
+      text-align: center;
+      font-size: clamp(21px, 3.5vw, 40px);
+      line-height: 1.15;
+      letter-spacing: .015em;
+      color: #f4d8dc;
+      text-shadow:
+        0 0 12px rgba(255, 160, 180, .24),
+        0 0 24px rgba(255, 190, 120, .12);
+    }
+
+    .replay-button {
+      margin-top: 0;
+      padding: 10px 22px;
+      border: 1px solid rgba(255, 211, 132, .48);
+      border-radius: 999px;
+      background: rgba(25, 17, 12, .72);
+      color: #f7dfb0;
+      font: 16px Georgia, "Times New Roman", serif;
+      letter-spacing: .04em;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(255, 190, 120, .10);
+      transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .replay-button:hover {
+      background: rgba(70, 42, 28, .78);
+      border-color: rgba(255, 211, 132, .8);
+      box-shadow: 0 0 24px rgba(255, 190, 120, .2);
+      transform: translateY(-1px);
+    }
+
+    .replay-button:active { transform: translateY(0); }
+    .replay-button:focus-visible {
+      outline: 2px solid #f4d8dc;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .scene {
+        gap: 12px;
+        padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+      }
+      .bouquet-wrap {
+        width: min(94vw, calc((100dvh - 145px) * 0.5625));
+        max-height: calc(100dvh - 145px);
+      }
+      .bouquet { max-height: calc(100dvh - 145px); }
+      .caption { font-size: clamp(20px, 5.8vw, 30px); }
+      .replay-button { padding: 10px 20px; font-size: 15px; }
+    }
+
+    /* Short laptop windows and phones in landscape get a tighter composition. */
+    @media (max-height: 620px) {
+      .scene { gap: 7px; padding-top: 6px; padding-bottom: 6px; }
+      .bouquet-wrap {
+        width: min(760px, 88vw, calc((100dvh - 112px) * 0.5625));
+        max-height: calc(100dvh - 112px);
+      }
+      .bouquet { max-height: calc(100dvh - 112px); }
+      .caption { font-size: clamp(18px, 3.2vw, 28px); }
+      .replay-button { padding: 7px 17px; font-size: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pixel { animation-duration: .01ms; animation-delay: 0s; }
+      .replay-button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="embers" aria-hidden="true"></canvas>
+
+  <main class="scene">
+    <div class="bouquet-wrap" id="bouquetWrap">
+      <img
+        class="bouquet"
+        id="bouquetImage"
+        src="./ember_roses.gif"
+        alt="A bouquet of roses and lilies for Sahra"
+      >
+      <div class="pixel-cover" id="pixelCover" aria-hidden="true"></div>
+    </div>
+    <p class="caption">The Bouquet For Sahra💗</p>
+    <button class="replay-button" id="replayButton" type="button">↻ Replay Bouquet</button>
+  </main>
+
+  <script>
+    (() => {
+      const image = document.getElementById('bouquetImage');
+      const cover = document.getElementById('pixelCover');
+      const wrap = document.getElementById('bouquetWrap');
+      const replayButton = document.getElementById('replayButton');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let revealTimer = null;
+
+      // Reveal medium-sized tiles over 15 seconds in a left-to-right, gently staggered sequence.
+      // The stagger creates a deliberate, puzzle-assembly feeling rather than a fast wipe.
+      function makePixelReveal() {
+        if (revealTimer !== null) {
+          window.clearTimeout(revealTimer);
+          revealTimer = null;
+        }
+
+        cover.replaceChildren();
+        if (reduceMotion || !image.complete || !image.naturalWidth) return;
+
+        const width = wrap.clientWidth;
+        const height = wrap.clientHeight;
+        const cell = width < 500 ? 22 : 28;
+        const cols = Math.ceil(width / cell);
+        const rows = Math.ceil(height / cell);
+        const totalReveal = 15;
+        const tileDuration = 0.26;
+        const fragment = document.createDocumentFragment();
+
+        // Build tiles column by column. A slight row offset makes each column
+        // assemble in small steps while keeping the overall direction left to right.
+        for (let col = 0; col < cols; col++) {
+          for (let row = 0; row < rows; row++) {
+            const tile = document.createElement('i');
+            tile.className = 'pixel';
+            tile.style.left = `${col * cell}px`;
+            tile.style.top = `${row * cell}px`;
+            tile.style.width = `${cell + 0.7}px`;
+            tile.style.height = `${cell + 0.7}px`;
+
+            const horizontalProgress = cols > 1 ? col / (cols - 1) : 0;
+            const rowStep = (row % 4) * 0.055;
+            const gentleVariation = Math.random() * 0.045;
+            const delay = horizontalProgress * totalReveal + rowStep + gentleVariation;
+            tile.style.setProperty('--delay', `${delay}s`);
+            fragment.appendChild(tile);
+          }
+        }
+
+        cover.appendChild(fragment);
+        revealTimer = window.setTimeout(() => {
+          cover.replaceChildren();
+          revealTimer = null;
+        }, (totalReveal + 0.7) * 1000);
+      }
+
+      function startReveal() {
+        if (!image.complete || !image.naturalWidth) {
+          image.addEventListener('load', makePixelReveal, { once: true });
+          return;
+        }
+        makePixelReveal();
+      }
+
+      replayButton.addEventListener('click', startReveal);
+      if (image.complete) startReveal();
+      else image.addEventListener('load', makePixelReveal, { once: true });
+
+      image.addEventListener('error', () => {
+        cover.replaceChildren();
+        console.error('Could not load ./ember_roses.gif. Check that the GIF is beside index.html.');
+      }, { once: true });
+
+      // Gentle gold and faint pink floating lights.
+      const canvas = document.getElementById('embers');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, particles = [];
+      // A few more, noticeably larger golden embers for a richer background.
+      const count = 58;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.15 + Math.random() * 2.35,
+          speed: 0.10 + Math.random() * 0.28,
+          drift: (Math.random() - 0.5) * 0.22,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.20 + Math.random() * 0.34,
+          pink: Math.random() < 0.12
+        }));
+      }
+
+      let frame = 0;
+      function drawEmbers() {
+        ctx.clearRect(0, 0, w, h);
+        frame += 0.012;
+        for (const p of particles) {
+          p.y -= p.speed;
+          p.x += p.drift + Math.sin(frame + p.phase) * 0.12;
+          if (p.y < -8) { p.y = h + 8; p.x = Math.random() * w; }
+          if (p.x < -8) p.x = w + 8;
+          if (p.x > w + 8) p.x = -8;
+
+          const pulse = 0.65 + 0.35 * Math.sin(frame * 2 + p.phase);
+          const alpha = p.alpha * pulse;
+          const color = p.pink ? `rgba(255,157,184,${alpha})` : `rgba(255,211,132,${alpha})`;
+          ctx.beginPath();
+          ctx.fillStyle = color;
+          ctx.shadowBlur = p.r * 10;
+          ctx.shadowColor = color;
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        requestAnimationFrame(drawEmbers);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      if (!reduceMotion) requestAnimationFrame(drawEmbers);
+    })();
+  </script>
+</body>
+</html>
